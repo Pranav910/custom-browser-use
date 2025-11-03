@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Android Browser Use - AI Agent</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            min-height: 600px;
+        }
+        
+        .controls {
+            background: #f8f9fa;
+            padding: 30px;
+            border-right: 1px solid #e0e0e0;
+        }
+        
+        .controls h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 0.95rem;
+        }
+        
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .input-group textarea {
+            min-height: 80px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .device-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .device-info.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .results-area {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .tab-button {
+            padding: 15px 25px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: white;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 30px;
+            flex: 1;
+            overflow-y: auto;
+            max-height: 600px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        #log {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .log-entry {
+            margin-bottom: 10px;
+            padding: 8px;
+            border-left: 3px solid #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .log-timestamp {
+            color: #858585;
+            font-size: 0.85rem;
+        }
+        
+        .log-message {
+            color: #d4d4d4;
+        }
+        
+        .log-details {
+            margin-top: 5px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+        
+        .agent-step {
+            border-left-color: #4caf50;
+        }
+        
+        .error {
+            border-left-color: #f44336;
+        }
+        
+        #json-result {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        #screenshots-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        #screenshots-container img {
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .status-badge.running {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-badge.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-badge.failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .step-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .step-number {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+        
+        .step-goal {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .step-actions {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .action-item {
+            padding: 5px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .action-item:last-child {
+            border-bottom: none;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 Android Browser Use</h1>
+            <p>AI-Powered Browser Automation for Android Devices</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="controls">
+                <h2>Task Configuration</h2>
+                
+                <div class="input-group">
+                    <label for="url">Target URL</label>
+                    <input id="url" type="text" placeholder="https://example.com" value="https://www.amazon.com/">
+                </div>
+                
+                <div class="input-group">
+                    <label for="query">Task Description</label>
+                    <textarea id="query" placeholder="Describe what you want the agent to do...">fetch me top 5 samsung galaxy smartphones</textarea>
+                </div>
+                
+                <div class="input-group">
+                    <label for="provider">LLM Provider</label>
+                    <select id="provider">
+                        <option value="anthropic" selected>Anthropic (Claude Sonnet 4)</option>
+                        <option value="openai">OpenAI (GPT-4o)</option>
+                        <option value="gemini">Google Gemini (2.0 Flash)</option>
+                        <option value="groq">Groq (Llama 3.3)</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="max-steps">Max Steps</label>
+                    <input id="max-steps" type="number" value="30" min="1" max="100">
+                </div>
+                
+                <button id="start-btn" class="btn-primary">🚀 Start Agent</button>
+                
+                <div id="device-info" class="device-info" style="display: none;"></div>
+            </div>
+            
+            <div class="results-area">
+                <div class="tabs">
+                    <button class="tab-button active" onclick="openTab(event, 'log-tab')">
+                        📊 Live Activity
+                    </button>
+                    <button class="tab-button" onclick="openTab(event, 'steps-tab')">
+                        📝 Steps
+                    </button>
+                    <button class="tab-button" onclick="openTab(event, 'result-tab')">
+                        ✅ Results
+                    </button>
+                    <button class="tab-button" onclick="openTab(event, 'screenshots-tab')">
+                        📸 Screenshots
+                    </button>
+                </div>
+                
+                <div id="log-tab" class="tab-content active">
+                    <div id="log">
+                        <div style="text-align: center; color: #858585; padding: 50px;">
+                            👈 Configure your task and click "Start Agent" to begin
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="steps-tab" class="tab-content">
+                    <div id="steps-container"></div>
+                </div>
+                
+                <div id="result-tab" class="tab-content">
+                    <pre id="json-result">{}</pre>
+                </div>
+                
+                <div id="screenshots-tab" class="tab-content">
+                    <div id="screenshots-container">
+                        <p style="color: #858585; text-align: center;">No screenshots yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const startBtn = document.getElementById('start-btn');
+        const logEl = document.getElementById('log');
+        const jsonResultEl = document.getElementById('json-result');
+        const screenshotsContainer = document.getElementById('screenshots-container');
+        const stepsContainer = document.getElementById('steps-container');
+        const deviceInfo = document.getElementById('device-info');
+        
+        let currentJobId = null;
+        let currentSteps = [];
+        
+        function openTab(evt, tabName) {
+            // Hide all tab contents
+            Array.from(document.getElementsByClassName("tab-content")).forEach(tc => {
+                tc.style.display = "none";
+            });
+            
+            // Remove active class from all buttons
+            Array.from(document.getElementsByClassName("tab-button")).forEach(tb => {
+                tb.classList.remove("active");
+            });
+            
+            // Show selected tab and mark button as active
+            document.getElementById(tabName).style.display = "block";
+            evt.currentTarget.classList.add("active");
+        }
+        
+        function addLogEntry(timestamp, message, details, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            
+            const ts = document.createElement('div');
+            ts.className = 'log-timestamp';
+            ts.textContent = new Date(timestamp).toLocaleTimeString();
+            
+            const msg = document.createElement('div');
+            msg.className = 'log-message';
+            msg.textContent = message;
+            
+            entry.appendChild(ts);
+            entry.appendChild(msg);
+            
+            if (details) {
+                const detailsEl = document.createElement('div');
+                detailsEl.className = 'log-details';
+                detailsEl.textContent = JSON.stringify(details, null, 2);
+                entry.appendChild(detailsEl);
+            }
+            
+            logEl.appendChild(entry);
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+        
+        function addStepCard(stepData) {
+            const card = document.createElement('div');
+            card.className = 'step-card';
+            
+            const header = document.createElement('div');
+            header.className = 'step-header';
+            
+            const stepNumber = document.createElement('div');
+            stepNumber.className = 'step-number';
+            stepNumber.textContent = `Step ${stepData.step}`;
+            
+            header.appendChild(stepNumber);
+            card.appendChild(header);
+            
+            if (stepData.next_goal) {
+                const goal = document.createElement('div');
+                goal.className = 'step-goal';
+                goal.textContent = `🎯 ${stepData.next_goal}`;
+                card.appendChild(goal);
+            }
+            
+            if (stepData.thinking) {
+                const thinking = document.createElement('div');
+                thinking.style.fontSize = '0.9rem';
+                thinking.style.color = '#666';
+                thinking.style.marginBottom = '8px';
+                thinking.textContent = `💭 ${stepData.thinking}`;
+                card.appendChild(thinking);
+            }
+            
+            if (stepData.actions && stepData.actions.length > 0) {
+                const actionsDiv = document.createElement('div');
+                actionsDiv.className = 'step-actions';
+                
+                const actionsTitle = document.createElement('div');
+                actionsTitle.style.fontWeight = '600';
+                actionsTitle.style.marginBottom = '5px';
+                actionsTitle.textContent = 'Actions:';
+                actionsDiv.appendChild(actionsTitle);
+                
+                stepData.actions.forEach(action => {
+                    const actionItem = document.createElement('div');
+                    actionItem.className = 'action-item';
+                    
+                    const actionName = Object.keys(action)[0];
+                    const actionParams = action[actionName];
+                    
+                    actionItem.textContent = `▶ ${actionName}`;
+                    if (actionParams && typeof actionParams === 'object') {
+                        const paramsStr = Object.entries(actionParams)
+                            .map(([k, v]) => `${k}: ${JSON.stringify(v).substring(0, 50)}`)
+                            .join(', ');
+                        if (paramsStr) {
+                            actionItem.textContent += ` (${paramsStr})`;
+                        }
+                    }
+                    
+                    actionsDiv.appendChild(actionItem);
+                });
+                
+                card.appendChild(actionsDiv);
+            }
+            
+            stepsContainer.appendChild(card);
+        }
+        
+        async function checkDevices() {
+            try {
+                const response = await fetch('/devices');
+                const data = await response.json();
+                
+                if (data.count > 0) {
+                    deviceInfo.style.display = 'block';
+                    deviceInfo.className = 'device-info';
+                    deviceInfo.textContent = `✅ ${data.count} Android device(s) connected: ${data.devices.join(', ')}`;
+                } else {
+                    deviceInfo.style.display = 'block';
+                    deviceInfo.className = 'device-info error';
+                    deviceInfo.textContent = '❌ No Android devices connected. Please connect a device via USB and enable USB debugging.';
+                }
+            } catch (error) {
+                deviceInfo.style.display = 'block';
+                deviceInfo.className = 'device-info error';
+                deviceInfo.textContent = `❌ Failed to check devices: ${error.message}`;
+            }
+        }
+        
+        startBtn.onclick = async () => {
+            startBtn.disabled = true;
+            logEl.innerHTML = '';
+            stepsContainer.innerHTML = '';
+            jsonResultEl.textContent = '{}';
+            screenshotsContainer.innerHTML = '<p style="color: #858585; text-align: center;">No screenshots yet</p>';
+            currentSteps = [];
+            
+            addLogEntry(new Date().toISOString(), 'Initializing job...', null);
+            
+            const body = {
+                url: document.getElementById('url').value,
+                query: document.getElementById('query').value,
+                llm_provider: document.getElementById('provider').value,
+                max_steps: parseInt(document.getElementById('max-steps').value)
+            };
+            
+            try {
+                const res = await fetch('/search', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(body)
+                });
+                
+                const data = await res.json();
+                currentJobId = data.job_id;
+                
+                addLogEntry(new Date().toISOString(), `Job started: ${data.job_id}`, null);
+                addLogEntry(new Date().toISOString(), 'Connecting to event stream...', null);
+                
+                // Connect to Server-Sent Events stream
+                const es = new EventSource(data.stream_url);
+                
+                es.onmessage = (event) => {
+                    try {
+                        const msg = JSON.parse(event.data);
+                        
+                        // Determine entry type based on message
+                        let entryType = 'info';
+                        if (msg.msg === 'agent_step') {
+                            entryType = 'agent-step';
+                            
+                            // Add step card
+                            if (msg.details) {
+                                addStepCard(msg.details);
+                            }
+                        } else if (msg.msg === 'job_failed') {
+                            entryType = 'error';
+                        }
+                        
+                        addLogEntry(msg.ts, msg.message || msg.msg, msg.details, entryType);
+                        
+                        if (msg.msg === 'job_done' || msg.msg === 'job_failed') {
+                            es.close();
+                            startBtn.disabled = false;
+                            fetchAndDisplayResults(data.result_url);
+                        }
+                    } catch (error) {
+                        console.error('Failed to parse event:', error);
+                    }
+                };
+                
+                es.onerror = (error) => {
+                    console.error('Stream error:', error);
+                    addLogEntry(new Date().toISOString(), 'Stream connection error', {error: error.toString()}, 'error');
+                    es.close();
+                    startBtn.disabled = false;
+                    fetchAndDisplayResults(data.result_url);
+                };
+                
+            } catch (error) {
+                addLogEntry(new Date().toISOString(), `Failed to start job: ${error}`, null, 'error');
+                startBtn.disabled = false;
+            }
+        };
+        
+        async function fetchAndDisplayResults(resultUrl) {
+            try {
+                const res = await fetch(resultUrl);
+                const data = await res.json();
+                jsonResultEl.textContent = JSON.stringify(data, null, 2);
+                
+                if (data.result && data.result.screenshots) {
+                    screenshotsContainer.innerHTML = '';
+                    data.result.screenshots.forEach(imgPath => {
+                        const img = document.createElement('img');
+                        img.src = imgPath;
+                        screenshotsContainer.appendChild(img);
+                    });
+                }
+            } catch (error) {
+                jsonResultEl.textContent = `Failed to fetch results: ${error}`;
+            }
+        }
+        
+        // Check devices on load
+        checkDevices();
+        
+        // Refresh device status every 5 seconds
+        setInterval(checkDevices, 5000);
+    </script>
+</body>
+</html>
